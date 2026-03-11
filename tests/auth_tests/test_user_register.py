@@ -10,10 +10,11 @@ from data import INVALID_REGISTER_DATA
 class TestUserRegister:
     
     @allure.title("Регистрация нового пользователя с уникальными данными")
-    def test_register_unique_user(self):
+    def test_register_unique_user(self, cleanup_user):
         user_data = generate_user_data()
         response = AuthMethods().register_user(user_data)
         response_data = response.json()
+        cleanup_user(response_data.get('accessToken'))
         
         assert (response.status_code == 200 and
                 response_data.get('success') is True and
@@ -24,9 +25,10 @@ class TestUserRegister:
                 response_data.get('user').get('name') == user_data.get('name'))
     
     @allure.title("Ошибка при регистрации пользователя с уже существующим email")
-    def test_register_duplicate_user(self):
+    def test_register_duplicate_user(self, cleanup_user):
         user_data = generate_user_data()
-        AuthMethods().register_user(user_data)
+        first_response = AuthMethods().register_user(user_data)
+        cleanup_user(first_response.json().get('accessToken'))
         response = AuthMethods().register_user(user_data)
         response_data = response.json()
         

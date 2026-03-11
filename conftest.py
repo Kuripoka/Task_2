@@ -21,6 +21,14 @@ def create_and_delete_user():
 
 
 @pytest.fixture()
+def cleanup_user():
+    tokens_to_delete = []
+    yield tokens_to_delete.append
+    for token in tokens_to_delete:
+        AuthMethods().delete_user(token)
+
+
+@pytest.fixture()
 def patch_data(request):
     PATCH_DATA = {
         "change_email": {"email": generate_email()},
